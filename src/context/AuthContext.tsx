@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react';
 import { request, setAccessToken, refreshAccessToken, setOnSessionExpired } from '../services/http';
 import type { User } from '../models';
+import { setMatomoUserId } from '../services/matomo.service';
 
 interface AuthState {
   user: User | null;
@@ -21,8 +22,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const clearSession = useCallback(() => {
     setAccessToken(null);
     setUser(null);
+    setMatomoUserId(null);
   }, []);
-
+useEffect(() => {
+    setMatomoUserId(user?._id ?? user?.email ?? null);
+  }, [user]);
+  
   useEffect(() => {
   setOnSessionExpired(clearSession);
 
@@ -72,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     canPublishActivities: Boolean (user),
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  
 }
 
 export function useAuth() {
